@@ -2,637 +2,222 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Generator Token Ujian</title>
+<title>Token Ujian Guru</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 
 <style>
-
-*{
-  box-sizing:border-box;
-}
-
 body{
-
   margin:0;
-
   font-family:'Poppins',sans-serif;
-
-  min-height:100vh;
-
   display:flex;
-
   justify-content:center;
-
   align-items:center;
-
-  background:
-  linear-gradient(
-    135deg,
-    #0f172a,
-    #1e3a8a,
-    #2563eb
-  );
-
+  height:100vh;
+  background:linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb);
   color:white;
-
-  padding:20px;
 }
-
-/* CARD */
 
 .card{
-
-  width:100%;
-  max-width:450px;
-
-  background:
-  rgba(255,255,255,0.12);
-
-  backdrop-filter:blur(14px);
-
-  border:
-  1px solid rgba(255,255,255,0.15);
-
-  border-radius:28px;
-
-  padding:35px 28px;
-
+  width:420px;
   text-align:center;
-
-  box-shadow:
-  0 10px 35px rgba(0,0,0,0.4);
-
-  animation:muncul 0.7s ease;
+  background:rgba(255,255,255,0.1);
+  padding:30px;
+  border-radius:25px;
+  backdrop-filter:blur(10px);
 }
-
-@keyframes muncul{
-
-  from{
-    opacity:0;
-    transform:translateY(25px);
-  }
-
-  to{
-    opacity:1;
-    transform:translateY(0);
-  }
-}
-
-/* ICON */
-
-.icon{
-
-  width:90px;
-  height:90px;
-
-  margin:auto;
-
-  border-radius:50%;
-
-  display:flex;
-  align-items:center;
-  justify-content:center;
-
-  font-size:42px;
-
-  background:
-  linear-gradient(
-    135deg,
-    #60a5fa,
-    #2563eb
-  );
-
-  box-shadow:
-  0 0 25px rgba(96,165,250,0.6);
-
-  margin-bottom:22px;
-}
-
-/* TITLE */
-
-h2{
-
-  margin:0 0 25px 0;
-
-  font-size:30px;
-
-  font-weight:700;
-}
-
-/* SELECT */
-
-select{
-
-  width:100%;
-
-  padding:16px;
-
-  border:none;
-
-  border-radius:16px;
-
-  font-size:18px;
-
-  outline:none;
-
-  background:white;
-
-  font-weight:600;
-}
-
-/* TOKEN */
 
 .token{
-
-  margin-top:30px;
-
-  font-size:46px;
-
-  font-weight:bold;
-
-  letter-spacing:6px;
-
+  font-size:48px;
+  margin:20px 0;
   color:#fde047;
-
-  text-shadow:
-  0 0 18px rgba(253,224,71,0.7);
+  letter-spacing:6px;
 }
 
-/* INFO */
+select{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  font-size:16px;
+}
 
 .info{
-
-  margin-top:25px;
-
-  line-height:1.9;
-
-  font-size:17px;
-
-  opacity:0.95;
+  margin-top:15px;
+  line-height:1.6;
 }
-
-/* COUNTDOWN */
 
 .countdown{
-
-  margin-top:18px;
-
-  font-size:20px;
-
-  font-weight:bold;
-
+  margin-top:10px;
+  font-size:18px;
   color:#86efac;
 }
-
-/* RESPONSIVE */
-
-@media(max-width:600px){
-
-  h2{
-    font-size:24px;
-  }
-
-  .token{
-    font-size:34px;
-    letter-spacing:4px;
-  }
-
-  .info{
-    font-size:15px;
-  }
-
-}
-
 </style>
 </head>
+
 <body>
 
 <div class="card">
 
-  <div class="icon">
-    🔐
-  </div>
+<h2>🔐 TOKEN UJIAN</h2>
 
-  <h2>TOKEN UJIAN</h2>
+<select id="mapel"></select>
 
-  <select id="mapel">
+<div id="token" class="token">------</div>
 
-    <option value="PABP">
-      PABP
-    </option>
+<div id="info" class="info"></div>
 
-    <option value="MTK">
-      Matematika
-    </option>
-
-    <option value="IPA">
-      IPA
-    </option>
-
-    <option value="IPS">
-      IPS
-    </option>
-
-  </select>
-
-  <div
-  class="token"
-  id="token">
-
-    --------
-
-  </div>
-
-  <div
-  class="info"
-  id="info">
-
-    -
-
-  </div>
-
-  <div
-  class="countdown"
-  id="countdown">
-
-    -
-
-  </div>
+<div id="countdown" class="countdown"></div>
 
 </div>
 
 <script>
 
-/* =========================
-   SECRET
-========================= */
+// =========================
+// KONFIG
+// =========================
+const BASE_URL = "https://script.google.com/macros/s/AKfycbySY9Lw_vf4C5ogg_713sKipyEfCREz0USvjj4G18QJXV8mP93cAViiJ7Lh5THReFf8LQ/exec"; 
+const SECRET   = "UJIAN_SMP_2026";
 
-const SECRET =
-"UJIAN_SMP_2026";
 
-/* =========================
-   GENERATE TOKEN
-========================= */
+// =========================
+// AMBIL DATA MAPEL
+// =========================
+async function loadMapel(){
 
-async function generateToken(mapel){
+  const res = await fetch(BASE_URL + "?mode=mapel");
+  const data = await res.json();
 
-  // ================= WIB =================
+  const select = document.getElementById("mapel");
 
-  const now = new Date();
+  select.innerHTML = "";
 
-  const wib = new Date(
+  data.forEach(item=>{
+    const opt = document.createElement("option");
+    opt.value = item.id;
+    opt.textContent = item.mapel;
+    select.appendChild(opt);
+  });
 
-    now.toLocaleString(
-
-      "en-US",
-
-      {
-        timeZone:"Asia/Jakarta"
-      }
-
-    )
-
-  );
-
-  // ================= TANGGAL =================
-
-  const tahun =
-    wib.getFullYear();
-
-  const bulan =
-    String(wib.getMonth()+1)
-    .padStart(2,"0");
-
-  const tanggal =
-    String(wib.getDate())
-    .padStart(2,"0");
-
-  const jam =
-    String(wib.getHours())
-    .padStart(2,"0");
-
-  // ================= MENIT =================
-
-  let menit =
-    wib.getMinutes();
-
-  menit =
-    Math.floor(
-      menit / 15
-    ) * 15;
-
-  menit =
-    String(menit)
-    .padStart(2,"0");
-
-  // ================= INTERVAL =================
-
-  const interval =
-
-    tahun +
-    bulan +
-    tanggal +
-    jam +
-    menit;
-
-  // ================= RAW =================
-
-  const raw =
-
-    mapel + "_" +
-
-    interval + "_" +
-
-    SECRET;
-
-  // ================= SHA256 =================
-
-  const encoder =
-    new TextEncoder();
-
-  const data =
-    encoder.encode(raw);
-
-  const hashBuffer =
-
-    await crypto.subtle.digest(
-
-      "SHA-256",
-
-      data
-
-    );
-
-  const hashArray =
-
-    Array.from(
-
-      new Uint8Array(hashBuffer)
-
-    );
-
-  const hashHex =
-
-    hashArray
-
-    .map(b =>
-
-      b.toString(16)
-      .padStart(2,"0")
-
-    )
-
-    .join("");
-
-  // ================= KARAKTER AMAN =================
-
-  const SAFE_LETTERS =
-    "ABCDEFGHJKLMNPQRSTUVWXYZ";
-
-  const SAFE_NUMBERS =
-    "123456789";
-
-  let hasilHuruf = "";
-  let hasilAngka = "";
-
-  // ================= 6 HURUF =================
-
-  for(let i=0; i<6; i++){
-
-    const hex =
-
-      parseInt(
-
-        hashHex.substr(i*2,2),
-
-        16
-
-      );
-
-    hasilHuruf +=
-
-      SAFE_LETTERS[
-
-        hex % SAFE_LETTERS.length
-
-      ];
-  }
-
-  // ================= 2 ANGKA =================
-
-  for(let i=6; i<8; i++){
-
-    const hex =
-
-      parseInt(
-
-        hashHex.substr(i*2,2),
-
-        16
-
-      );
-
-    hasilAngka +=
-
-      SAFE_NUMBERS[
-
-        hex % SAFE_NUMBERS.length
-
-      ];
-  }
-
-  // ================= HASIL =================
-
-  return hasilHuruf + hasilAngka;
 }
 
-/* =========================
-   UPDATE TOKEN
-========================= */
 
+// =========================
+// AMBIL WAKTU SERVER
+// =========================
+async function getServerTime(){
+
+  const res = await fetch(BASE_URL + "?mode=time");
+  const data = await res.json();
+
+  return new Date(data.wib);
+}
+
+
+// =========================
+// GENERATE TOKEN
+// =========================
+async function generateToken(mapel){
+
+  const now = await getServerTime();
+
+  const tahun = now.getFullYear();
+  const bulan = String(now.getMonth()+1).padStart(2,"0");
+  const tanggal = String(now.getDate()).padStart(2,"0");
+  const jam = String(now.getHours()).padStart(2,"0");
+
+  let menit = now.getMinutes();
+  menit = Math.floor(menit/15)*15;
+  menit = String(menit).padStart(2,"0");
+
+  const interval =
+    tahun+bulan+tanggal+jam+menit;
+
+  const raw =
+    mapel + "_" +
+    interval + "_" +
+    SECRET;
+
+  const encoder = new TextEncoder();
+  const data = encoder.encode(raw);
+
+  const hashBuffer =
+    await crypto.subtle.digest("SHA-256", data);
+
+  const hashArray =
+    Array.from(new Uint8Array(hashBuffer));
+
+  const hashHex =
+    hashArray.map(b => b.toString(16).padStart(2,"0")).join("");
+
+  const SAFE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const SAFE_NUMBERS = "123456789";
+
+  let huruf="", angka="";
+
+  for(let i=0;i<6;i++){
+    const hex = parseInt(hashHex.substr(i*2,2),16);
+    huruf += SAFE_LETTERS[hex % SAFE_LETTERS.length];
+  }
+
+  for(let i=6;i<8;i++){
+    const hex = parseInt(hashHex.substr(i*2,2),16);
+    angka += SAFE_NUMBERS[hex % SAFE_NUMBERS.length];
+  }
+
+  return huruf + angka;
+}
+
+
+// =========================
+// UPDATE TOKEN
+// =========================
 async function updateToken(){
 
   const mapel =
+    document.getElementById("mapel").value;
 
-    document.getElementById(
-      "mapel"
-    ).value;
-
-  // ================= TOKEN =================
+  if(!mapel) return;
 
   const token =
     await generateToken(mapel);
 
-  document.getElementById(
-    "token"
-  ).innerText = token;
+  document.getElementById("token").innerText = token;
 
-  // ================= WIB =================
+  const now = await getServerTime();
 
-  const now = new Date();
+  const minutes = now.getMinutes();
+  const seconds = now.getSeconds();
 
-  const wib = new Date(
+  const sisa =
+    900 - (minutes % 15)*60 - seconds;
 
-    now.toLocaleString(
+  const m =
+    String(Math.floor(sisa/60)).padStart(2,"0");
 
-      "en-US",
+  const s =
+    String(sisa%60).padStart(2,"0");
 
-      {
-        timeZone:"Asia/Jakarta"
-      }
+  document.getElementById("countdown")
+    .innerText = "Ganti dalam: " + m + ":" + s;
 
-    )
-
-  );
-
-  // ================= HARI =================
-
-  const namaHari = [
-
-    "Minggu",
-    "Senin",
-    "Selasa",
-    "Rabu",
-    "Kamis",
-    "Jumat",
-    "Sabtu"
-
-  ];
-
-  const hari =
-    namaHari[wib.getDay()];
-
-  // ================= TANGGAL =================
-
-  const tanggal =
-    String(wib.getDate())
-    .padStart(2,"0");
-
-  const bulan =
-    String(wib.getMonth()+1)
-    .padStart(2,"0");
-
-  const tahun =
-    wib.getFullYear();
-
-  // ================= JAM =================
-
-  const jam =
-    String(wib.getHours())
-    .padStart(2,"0");
-
-  let mulai =
-    Math.floor(
-      wib.getMinutes()/15
-    ) * 15;
-
-  let selesai =
-    mulai + 14;
-
-  // ================= INFO =================
-
-  document.getElementById(
-    "info"
-  ).innerHTML =
-
-    hari + ", " +
-
-    tanggal + "/" +
-
-    bulan + "/" +
-
-    tahun +
-
-    "<br><br>" +
-
-    "Mapel: <b>" +
-
-    mapel +
-
-    "</b><br>" +
-
-    "Berlaku:<br>" +
-
-    jam +
-
-    ":" +
-
-    String(mulai)
-    .padStart(2,"0")
-
-    + " - " +
-
-    jam +
-
-    ":" +
-
-    String(selesai)
-    .padStart(2,"0")
-
-    + " WIB";
-
-  // ================= JAM WIB =================
-
-  const jamSekarang =
-    String(wib.getHours())
-    .padStart(2,"0");
-
-  const menitSekarang =
-    String(wib.getMinutes())
-    .padStart(2,"0");
-
-  const detikSekarang =
-    String(wib.getSeconds())
-    .padStart(2,"0");
-
-  document.getElementById(
-    "countdown"
-  ).innerHTML =
-
-    "Jam WIB: " +
-
-    jamSekarang +
-
-    ":" +
-
-    menitSekarang +
-
-    ":" +
-
-    detikSekarang;
+  document.getElementById("info")
+    .innerHTML =
+      "Mapel: <b>" + mapel + "</b><br>" +
+      "Waktu WIB: " +
+      now.toLocaleTimeString("id-ID");
 }
 
-/* =========================
-   EVENT
-========================= */
 
-document
-.getElementById("mapel")
-.addEventListener(
-
-  "change",
-
-  updateToken
-
-);
-
-/* =========================
-   AUTO UPDATE
-========================= */
-
-updateToken();
-
-setInterval(
-
-  updateToken,
-
-  1000
-
-);
+// =========================
+// INIT
+// =========================
+loadMapel().then(()=>{
+  updateToken();
+  setInterval(updateToken,1000);
+});
 
 </script>
 
