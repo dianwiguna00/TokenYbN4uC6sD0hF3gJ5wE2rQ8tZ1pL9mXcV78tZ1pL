@@ -41,7 +41,7 @@ select{
   padding:12px;
   border-radius:12px;
   border:none;
-  font-size:16px;
+  font-size:24px;
 }
 
 .info{
@@ -78,12 +78,17 @@ select{
 // =========================
 // KONFIG
 // =========================
-const BASE_URL = "https://script.google.com/macros/s/AKfycbySY9Lw_vf4C5ogg_713sKipyEfCREz0USvjj4G18QJXV8mP93cAViiJ7Lh5THReFf8LQ/exec"; 
+const BASE_URL = "https://script.google.com/macros/s/AKfycbySY9Lw_vf4C5ogg_713sKipyEfCREz0USvjj4G18QJXV8mP93cAViiJ7Lh5THReFf8LQ/exec";
 const SECRET   = "UJIAN_SMP_2026";
+
+// =========================
+// VARIABEL GLOBAL
+// =========================
+let selisihWaktu = 0;
 
 
 // =========================
-// AMBIL DATA MAPEL
+// LOAD MAPEL
 // =========================
 async function loadMapel(){
 
@@ -91,7 +96,6 @@ async function loadMapel(){
   const data = await res.json();
 
   const select = document.getElementById("mapel");
-
   select.innerHTML = "";
 
   data.forEach(item=>{
@@ -105,14 +109,29 @@ async function loadMapel(){
 
 
 // =========================
-// AMBIL WAKTU SERVER
+// SYNC WAKTU (HANYA SEKALI)
 // =========================
-async function getServerTime(){
+async function syncTime(){
 
   const res = await fetch(BASE_URL + "?mode=time");
   const data = await res.json();
 
-  return new Date(data.wib);
+  const server = new Date(data.wib);
+  const lokal  = new Date();
+
+  selisihWaktu =
+    server.getTime() - lokal.getTime();
+
+}
+
+
+// =========================
+// GET WAKTU CEPAT
+// =========================
+function getWaktu(){
+
+  return new Date(Date.now() + selisihWaktu);
+
 }
 
 
@@ -121,7 +140,7 @@ async function getServerTime(){
 // =========================
 async function generateToken(mapel){
 
-  const now = await getServerTime();
+  const now = getWaktu();
 
   const tahun = now.getFullYear();
   const bulan = String(now.getMonth()+1).padStart(2,"0");
@@ -150,21 +169,21 @@ async function generateToken(mapel){
     Array.from(new Uint8Array(hashBuffer));
 
   const hashHex =
-    hashArray.map(b => b.toString(16).padStart(2,"0")).join("");
+    hashArray.map(b=>b.toString(16).padStart(2,"0")).join("");
 
-  const SAFE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  const SAFE_NUMBERS = "123456789";
+  const HURUF = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const ANGKA = "123456789";
 
   let huruf="", angka="";
 
   for(let i=0;i<6;i++){
     const hex = parseInt(hashHex.substr(i*2,2),16);
-    huruf += SAFE_LETTERS[hex % SAFE_LETTERS.length];
+    huruf += HURUF[hex % HURUF.length];
   }
 
   for(let i=6;i<8;i++){
     const hex = parseInt(hashHex.substr(i*2,2),16);
-    angka += SAFE_NUMBERS[hex % SAFE_NUMBERS.length];
+    angka += ANGKA[hex % ANGKA.length];
   }
 
   return huruf + angka;
@@ -181,12 +200,11 @@ async function updateToken(){
 
   if(!mapel) return;
 
-  const token =
-    await generateToken(mapel);
+  const token = await generateToken(mapel);
 
   document.getElementById("token").innerText = token;
 
-  const now = await getServerTime();
+  const now = getWaktu();
 
   const minutes = now.getMinutes();
   const seconds = now.getSeconds();
@@ -214,10 +232,18 @@ async function updateToken(){
 // =========================
 // INIT
 // =========================
-loadMapel().then(()=>{
+async function init(){
+
+  await loadMapel();
+  await syncTime(); // ✅ hanya sekali
+
   updateToken();
+
   setInterval(updateToken,1000);
-});
+
+}
+
+init();
 
 </script>
 
